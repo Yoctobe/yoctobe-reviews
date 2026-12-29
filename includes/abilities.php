@@ -39,12 +39,14 @@ add_action('wp_abilities_api_init', static function (): void {
 
     wp_register_ability('yoctobe-reviews/update-listings', [
         'label'               => 'Update review ratings and counts',
-        'description'         => 'Changes the rating (0 to 5), review count and link of platforms, then clears the page cache. Give only what changes in "listings", as {owner: {platform: {rating, count, url}}}; owner is company, promed or prolab; everything else is kept. A count of 0 hides the score of that listing. Works only on the site that holds the numbers: the other sites read them from it within twelve hours, or at once with "refresh": true on those sites. "refresh": true alone reads the numbers again (the listing pages on the source, the source on the other sites). Call get-listings first.',
+        'description'         => 'Changes the rating (0 to 5), review count and link of platforms, then clears the page cache. Give only what changes in "listings", as {owner: {platform: {rating, count, url}}}; owner is company, promed or prolab; everything else is kept. A count of 0 hides the score of that listing. Works only on the site that holds the numbers: the other sites read them from it within twelve hours, or at once with "refresh": true on those sites. "source" sets which site this one reads from ("" makes this site hold the numbers) and "pages" switches the reading of listing pages; both are applied before the listings. "refresh": true alone reads the numbers again (the listing pages on the source, the source on the other sites). Call get-listings first.',
         'category'            => ABILITY_CATEGORY,
         'input_schema'        => [
             'type'                 => 'object',
             'properties'           => [
                 'listings' => ['type' => 'object', 'description' => 'Only the listings to change.', 'additionalProperties' => true],
+                'source'   => ['type' => 'string', 'description' => 'Address (https) of the site this one reads its numbers from. An empty string makes this site the one that holds the numbers.'],
+                'pages'    => ['type' => 'boolean', 'description' => 'On the site that holds the numbers: read each listing page twice a day.'],
                 'refresh'  => ['type' => 'boolean', 'description' => 'Read the numbers again now.'],
             ],
             'additionalProperties' => false,
@@ -70,6 +72,7 @@ function ability_state(): array
         'version'      => VERSION,
         'holds'        => source_url() === '',
         'source'       => source_url(),
+        'reads_pages'  => (bool) sync_settings()['pages'],
         'listings'     => is_array($saved) ? $saved : [],
         'platforms'    => $owners,
         'last_refresh' => refresh_status(),
@@ -82,6 +85,18 @@ function ability_update(mixed $input = []): array|\WP_Error
     $given   = rest_sanitize_object($input['listings'] ?? []);
     $ignored = [];
     $changed = false;
+
+    if (is_string($input['source'] ?? null) && trim($input['source']) !== '' && esc_url_raw(trim($input['source']), ['https']) === '') {
+        return new \WP_Error('yoctobe_reviews_source', 'The source must be an https address, or an empty string for this site.', ['status' => 400]);
+    }
+
+    if (is_string($input['source'] ?? null) || is_bool($input['pages'] ?? null)) {
+        $sync = sync_settings();
+        update_option(SYNC_OPTION, sanitize_sync([
+            'source' => is_string($input['source'] ?? null) ? $input['source'] : $sync['source'],
+            'pages'  => (is_bool($input['pages'] ?? null) ? $input['pages'] : $sync['pages']) ? '1' : '',
+        ]));
+    }
 
     if ($given && source_url() !== '') {
         return new \WP_Error('yoctobe_reviews_follower', sprintf('This site reads its numbers from %s. Change them there.', source_url()), ['status' => 409]);

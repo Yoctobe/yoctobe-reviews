@@ -34,7 +34,7 @@ A platform that rates products (G2, Capterra, GetApp, Software Advice) shows the
 With WordPress 6.9 or later the plugin publishes two abilities, for users who can manage options:
 
 - `yoctobe-reviews/get-listings`: the saved numbers, whether this site holds them, and what the last refresh did.
-- `yoctobe-reviews/update-listings`: change the rating, count or link of any listing on the site that holds the numbers, and clear the page cache. `"refresh": true` reads the numbers again at once.
+- `yoctobe-reviews/update-listings`: change the rating, count or link of any listing on the site that holds the numbers, and clear the page cache. `"refresh": true` reads the numbers again at once. `"source"` sets which site this one reads its numbers from, and `"pages"` switches the reading of listing pages.
 
 ## Shortcode
 
