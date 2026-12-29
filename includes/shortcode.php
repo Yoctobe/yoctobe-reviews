@@ -173,7 +173,7 @@ function render_score(string $platform, array $source, array $copy, string $pane
 /** Trustpilot's own layout: logo, its star boxes and the TrustScore, with no card around them. */
 function render_trustpilot(array $source, array $copy, bool $extra): string
 {
-    $stars = round($source['rating'] * 2) / 2;
+    $stars = max(1, round($source['rating'] * 2) / 2); // Trustpilot draws 1 to 5 stars, in halves.
     $asset = static fn (string $file): string => plugins_url("assets/trustpilot/$file.svg", PLUGIN_FILE);
     $count = sprintf($copy['ui'][$source['count'] === 1 ? 'countOne' : 'count'], $source['count']);
 

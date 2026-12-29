@@ -1,7 +1,7 @@
 <?php
 /**
- * Rating, review count and link of each directory listing, typed in by hand:
- * their embed codes do not expose these numbers.
+ * Rating, review count and link of each directory listing. Their embed codes do not expose these numbers,
+ * so they are kept here: typed on the site that holds them, or read from that site (see refresh.php).
  */
 
 namespace Yoctobe\Reviews;
@@ -21,6 +21,13 @@ function listing(string $owner, string $platform): array
 
 function sanitize_listings(mixed $input): array
 {
+    // A site that reads its numbers from another site has no fields for them: saving its settings keeps them.
+    if (!is_array($input) && source_url() !== '') {
+        $saved = get_option(LISTINGS_OPTION, []);
+
+        return is_array($saved) ? $saved : [];
+    }
+
     $input = is_array($input) ? $input : [];
     $clean = [];
 
