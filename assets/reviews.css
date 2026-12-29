@@ -1,0 +1,422 @@
+/* Uses each site's --ph-* brand tokens when present, neutral slate otherwise. */
+.yoctobe-reviews {
+  --yr-primary: var(--ph-primary, #475569);
+  --yr-text: var(--ph-tertiary, #475569);
+  --yr-border: var(--ph-border, #dde3ea);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 32px);
+  color: var(--yr-text);
+  text-align: center;
+}
+
+.yoctobe-reviews [hidden] {
+  display: none !important;
+}
+
+.yoctobe-reviews__title {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.yoctobe-reviews__scores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.yoctobe-reviews .yoctobe-reviews__score-card {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: #fff;
+  border: 1px solid var(--yr-border);
+  border-radius: 999px;
+  text-align: left;
+}
+
+/* Themes recolour and underline links on hover; a score card is not a text link. */
+.yoctobe-reviews .yoctobe-reviews__scores .yoctobe-reviews__score-card:is(span, button, :link, :visited, :hover, :focus, :active) {
+  color: var(--yr-text);
+  text-decoration: none;
+}
+
+/* Themes restyle every button; a score button keeps the card look. */
+.yoctobe-reviews .yoctobe-reviews__scores button.yoctobe-reviews__score-card:is(*, :hover, :focus, :active) {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 16px 24px;
+  background: #fff;
+  border: 1px solid var(--yr-border);
+  border-radius: 999px;
+  box-shadow: none;
+  font-family: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.yoctobe-reviews img.yoctobe-reviews__icon {
+  flex: none;
+  margin: 0;
+  border-radius: 4px;
+}
+
+.yoctobe-reviews__score {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.yoctobe-reviews__detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.yoctobe-reviews__label {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.yoctobe-reviews__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+}
+
+.yoctobe-reviews .yoctobe-reviews__links a {
+  color: var(--yr-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.yoctobe-reviews__embed {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.yoctobe-reviews__embed img,
+.yoctobe-reviews__embed iframe {
+  max-width: 100%;
+}
+
+.yoctobe-reviews__embed img {
+  height: auto;
+}
+
+/* Carousel; "safe" centres a short row without cutting off a long one. */
+.yoctobe-reviews__cards {
+  display: flex;
+  justify-content: safe center;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  text-align: left;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.yoctobe-reviews__card {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 clamp(min(100%, 260px), 31%, 360px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--yr-border);
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+
+.yoctobe-reviews__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.yoctobe-reviews__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--yr-border);
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.yoctobe-reviews__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.yoctobe-reviews__name {
+  font-weight: 700;
+}
+
+.yoctobe-reviews__date,
+.yoctobe-reviews__notice,
+.yoctobe-reviews__source {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Grey stars overlaid with amber up to the score. */
+.yoctobe-reviews__stars {
+  background: linear-gradient(90deg, #fbbc04 var(--yr-score), #dadce0 var(--yr-score));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 16px;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.yoctobe-reviews__quote {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.6;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.yoctobe-reviews__quote--open {
+  display: block;
+}
+
+.yoctobe-reviews button.yoctobe-reviews__more {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--yr-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-decoration: underline;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.yoctobe-reviews a.yoctobe-reviews__source img {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  vertical-align: text-bottom;
+}
+
+.yoctobe-reviews__notice {
+  max-width: 80ch;
+  margin: 12px auto 0;
+  opacity: 0.85;
+}
+
+.yoctobe-reviews__controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.yoctobe-reviews button.yoctobe-reviews__arrow {
+  width: 44px;
+  min-width: 0;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--yr-border);
+  border-radius: 50%;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.yoctobe-reviews a:focus-visible,
+.yoctobe-reviews button:focus-visible {
+  outline: 2px solid var(--yr-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yoctobe-reviews__cards {
+    scroll-behavior: auto !important;
+  }
+}
+
+.yoctobe-reviews__cards:not(:has(li)) {
+  display: none;
+}
+
+.yoctobe-reviews__breakdown {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin: 20px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yoctobe-reviews__breakdown li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--yr-border);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.yoctobe-reviews .yoctobe-reviews__breakdown a {
+  color: var(--yr-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Chevron: Font Awesome 6 Free solid "chevron-down" (CC BY 4.0). */
+.yoctobe-reviews {
+  --yr-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/%3E%3C/svg%3E");
+}
+
+button.yoctobe-reviews__score-card[aria-controls]::after,
+button.yoctobe-reviews__others::after,
+button.yoctobe-reviews__arrow::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--yr-chevron) center / contain no-repeat;
+  mask: var(--yr-chevron) center / contain no-repeat;
+}
+
+button.yoctobe-reviews__score-card[aria-controls]::after {
+  opacity: 0.5;
+}
+
+button.yoctobe-reviews__others::after {
+  margin-left: 8px;
+}
+
+button.yoctobe-reviews__score-card[aria-expanded='true']::after,
+button.yoctobe-reviews__others[aria-expanded='true']::after {
+  transform: rotate(180deg);
+}
+
+button.yoctobe-reviews__arrow[data-direction='-1']::before {
+  transform: rotate(90deg);
+}
+
+button.yoctobe-reviews__arrow[data-direction='1']::before {
+  transform: rotate(-90deg);
+}
+
+.yoctobe-reviews__toggle {
+  margin: 12px 0 0;
+}
+
+.yoctobe-reviews button.yoctobe-reviews__others {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Trustpilot keeps its own layout: no card, its logo and star boxes. */
+.yoctobe-reviews .yoctobe-reviews__scores .yoctobe-reviews__trustpilot:is(*, :link, :visited, :hover, :focus, :active) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  color: #191919;
+  text-decoration: none;
+}
+
+.yoctobe-reviews img.yoctobe-reviews__tp-logo {
+  width: 98px;
+  height: auto;
+  margin: 0;
+}
+
+.yoctobe-reviews img.yoctobe-reviews__tp-stars {
+  width: 128px;
+  height: auto;
+  margin: 0;
+}
+
+/* Phones: two scores per row, stars under the number. */
+@media (max-width: 600px) {
+  .yoctobe-reviews__scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .yoctobe-reviews .yoctobe-reviews__scores .yoctobe-reviews__score-card:is(*, button.yoctobe-reviews__score-card) {
+    position: relative;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 4px 8px;
+    padding: 10px 6px;
+    border-radius: 16px;
+  }
+
+  .yoctobe-reviews .yoctobe-reviews__scores .yoctobe-reviews__trustpilot.yoctobe-reviews__trustpilot {
+    grid-column: 1 / -1;
+  }
+
+  .yoctobe-reviews__scores .yoctobe-reviews__detail {
+    flex-basis: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  button.yoctobe-reviews__score-card[aria-controls]::after {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+}
