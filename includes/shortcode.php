@@ -98,6 +98,10 @@ function render_section(array $sources, string $language, bool $compact = false)
     $id     = wp_unique_id('yoctobe-reviews-');
     $google = isset($sources[GOOGLE]) && google_is_configured() ? google_config() : null;
     $config = ['language' => $language, 'text' => $copy['ui'], 'google' => $google];
+    // The full widget keeps the extra scores behind its "others" button. The compact line
+    // has no button, so showing them all would make it taller than the block it replaces:
+    // it keeps the first few and drops the rest.
+    $shown = $compact ? array_slice($sources, 0, SCORES_AT_TOP, true) : $sources;
 
     ob_start();
     ?>
@@ -106,8 +110,8 @@ function render_section(array $sources, string $language, bool $compact = false)
             <h2 class="yoctobe-reviews__title" id="<?php echo esc_attr($id); ?>"><?php echo esc_html(section_title($sources, $copy)); ?></h2>
         <?php endif; ?>
         <div class="yoctobe-reviews__scores">
-            <?php foreach (array_keys($sources) as $position => $platform) : ?>
-                <?php echo render_score($platform, $sources[$platform], $copy, "$id-$platform", !$compact && $position >= SCORES_AT_TOP, $compact); // Escaped in render_score(). ?>
+            <?php foreach (array_keys($shown) as $position => $platform) : ?>
+                <?php echo render_score($platform, $shown[$platform], $copy, "$id-$platform", !$compact && $position >= SCORES_AT_TOP, $compact); // Escaped in render_score(). ?>
             <?php endforeach; ?>
         </div>
         <?php if (!$compact && count($sources) > SCORES_AT_TOP) : ?>
