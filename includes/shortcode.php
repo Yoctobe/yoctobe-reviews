@@ -1,6 +1,6 @@
 <?php
 /**
- * [yoctobe_reviews lang="en|fr" compact="1"]
+ * [yoctobe_reviews lang="en|fr" compact="1" show_count="1"]
  * The same widget on every site: a score per source, details on click.
  *
  * compact is the proof line used above a booking calendar: the same live scores,
@@ -23,7 +23,7 @@ add_action('init', static function (): void {
 
 function render_shortcode(array|string $attributes): string
 {
-    $attributes = shortcode_atts(['lang' => '', 'compact' => ''], $attributes, SHORTCODE);
+    $attributes = shortcode_atts(['lang' => '', 'compact' => '', 'show_count' => '', 'display-count' => ''], $attributes, SHORTCODE);
     $sources    = collect_sources();
 
     if (!$sources) {
@@ -33,7 +33,12 @@ function render_shortcode(array|string $attributes): string
     wp_enqueue_style(SHORTCODE);
     wp_enqueue_script(SCRIPT);
 
-    return render_section($sources, resolve_language($attributes['lang']), filter_var($attributes['compact'], FILTER_VALIDATE_BOOLEAN));
+    return render_section(
+        $sources,
+        resolve_language($attributes['lang']),
+        filter_var($attributes['compact'], FILTER_VALIDATE_BOOLEAN),
+        filter_var($attributes['show_count'] ?: $attributes['display-count'], FILTER_VALIDATE_BOOLEAN)
+    );
 }
 
 /**
@@ -92,12 +97,12 @@ function section_title(array $sources, array $copy): string
     };
 }
 
-function render_section(array $sources, string $language, bool $compact = false): string
+function render_section(array $sources, string $language, bool $compact = false, bool $show_count = false): string
 {
     $copy   = COPY[$language];
     $id     = wp_unique_id('yoctobe-reviews-');
     $google = isset($sources[GOOGLE]) && google_is_configured() ? google_config() : null;
-    $config = ['language' => $language, 'text' => $copy['ui'], 'google' => $google];
+    $config = ['language' => $language, 'text' => $copy['ui'], 'google' => $google, 'showCount' => $show_count];
     // The full widget keeps the extra scores behind its "others" button. The compact line
     // has no button, so showing them all would make it taller than the block it replaces:
     // it keeps the first few and drops the rest.
@@ -111,7 +116,7 @@ function render_section(array $sources, string $language, bool $compact = false)
         <?php endif; ?>
         <div class="yoctobe-reviews__scores">
             <?php foreach (array_keys($shown) as $position => $platform) : ?>
-                <?php echo render_score($platform, $shown[$platform], $copy, "$id-$platform", !$compact && $position >= SCORES_AT_TOP, $compact); // Escaped in render_score(). ?>
+                <?php echo render_score($platform, $shown[$platform], $copy, "$id-$platform", !$compact && $position >= SCORES_AT_TOP, $compact, $show_count); // Escaped in render_score(). ?>
             <?php endforeach; ?>
         </div>
         <?php if (!$compact && count($sources) > SCORES_AT_TOP) : ?>
@@ -121,7 +126,7 @@ function render_section(array $sources, string $language, bool $compact = false)
         <?php endif; ?>
         <?php foreach (($compact ? [] : $sources) as $platform => $source) : ?>
             <?php if (opens_panel($platform, $source)) : ?>
-                <?php echo render_panel($platform, $source, $copy, "$id-$platform"); // Escaped in render_panel(). ?>
+                <?php echo render_panel($platform, $source, $copy, "$id-$platform", $show_count); // Escaped in render_panel(). ?>
             <?php endif; ?>
             <?php foreach ($source['embeds'] as $embed) : ?>
                 <div class="yoctobe-reviews__embed" data-platform="<?php echo esc_attr($platform); ?>"><?php echo $embed; // Sanitised on save, see sanitize_embeds(). ?></div>
@@ -149,10 +154,10 @@ function opens_panel(string $platform, array $source): bool
     return !in_array($platform, COMPANY_PLATFORMS, true) && ($source['count'] || $source['quotes']);
 }
 
-function render_score(string $platform, array $source, array $copy, string $panel, bool $extra, bool $compact = false): string
+function render_score(string $platform, array $source, array $copy, string $panel, bool $extra, bool $compact = false, bool $show_count = false): string
 {
     if ($platform === 'trustpilot' && $source['count']) {
-        return render_trustpilot($source, $copy, $extra);
+        return render_trustpilot($source, $copy, $extra, $show_count);
     }
 
     [$tag, $attributes] = match (true) {
@@ -170,7 +175,7 @@ function render_score(string $platform, array $source, array $copy, string $pane
             <strong class="yoctobe-reviews__score"><?php echo esc_html(number_format($source['rating'], 1, $copy['decimal'])); ?></strong>
             <span class="yoctobe-reviews__detail">
                 <span class="yoctobe-reviews__stars" aria-hidden="true" style="--yr-score: <?php echo (int) round($source['rating'] * 20); ?>%">★★★★★</span>
-                <span class="yoctobe-reviews__label"><?php echo esc_html(count_label($platform, $source['count'], $copy)); ?></span>
+                <span class="yoctobe-reviews__label"><?php echo esc_html(count_label($platform, $source['count'], $copy, $show_count)); ?></span>
             </span>
         <?php else : ?>
             <span class="yoctobe-reviews__name"><?php echo esc_html($label); ?></span>
@@ -182,7 +187,7 @@ function render_score(string $platform, array $source, array $copy, string $pane
 }
 
 /** Trustpilot's own layout: logo, its star boxes and the TrustScore, with no card around them. */
-function render_trustpilot(array $source, array $copy, bool $extra): string
+function render_trustpilot(array $source, array $copy, bool $extra, bool $show_count = false): string
 {
     $stars = max(1, round($source['rating'] * 2) / 2); // Trustpilot draws 1 to 5 stars, in halves.
     $asset = static fn (string $file): string => plugins_url("assets/trustpilot/$file.svg", PLUGIN_FILE);
@@ -195,27 +200,31 @@ function render_trustpilot(array $source, array $copy, bool $extra): string
         . '<img class="yoctobe-reviews__tp-logo" src="%3$s" alt="Trustpilot" width="98" height="24">'
         . '<img class="yoctobe-reviews__tp-logo yoctobe-reviews__tp-logo--light" src="%8$s" alt="" aria-hidden="true" width="98" height="24">'
         . '<img class="yoctobe-reviews__tp-stars" src="%4$s" alt="%5$s" width="128" height="24">'
-        . '<span class="yoctobe-reviews__label">TrustScore <strong>%6$s</strong> | %7$s</span></a>',
+        . '<span class="yoctobe-reviews__label">TrustScore <strong>%6$s</strong>%7$s</span></a>',
         esc_url($source['url']),
         $extra ? ' data-extra hidden' : '',
         esc_url($asset('logo')),
         esc_url($asset("stars-$stars")),
         esc_attr(sprintf($copy['ui']['stars'], number_format($stars, $stars === floor($stars) ? 0 : 1, $copy['decimal']))),
         esc_html(number_format($source['rating'], 1, $copy['decimal'])),
-        esc_html($count),
+        $show_count ? ' | ' . esc_html($count) : '',
         esc_url($asset('logo-white'))
     );
 }
 
-function count_label(string $platform, int $count, array $copy): string
+function count_label(string $platform, int $count, array $copy, bool $show_count = false): string
 {
+    if (!$show_count) {
+        return $platform === GOOGLE ? $copy['ui']['google'] : PLATFORMS[$platform];
+    }
+
     $key = ($platform === GOOGLE ? 'googleCount' : 'count') . ($count === 1 ? 'One' : '');
 
     return sprintf($copy['ui'][$key], $count) . ($platform === GOOGLE ? '' : ' · ' . PLATFORMS[$platform]);
 }
 
 /** Hidden until its score is clicked. assets/reviews.js fills the Google cards then. */
-function render_panel(string $platform, array $source, array $copy, string $id): string
+function render_panel(string $platform, array $source, array $copy, string $id, bool $show_count = false): string
 {
     ob_start();
     ?>
@@ -232,7 +241,7 @@ function render_panel(string $platform, array $source, array $copy, string $id):
                         <strong><?php echo esc_html($name); ?></strong>
                         <?php if ($count) : ?>
                             <span class="yoctobe-reviews__stars" aria-hidden="true" style="--yr-score: <?php echo (int) round($rating * 20); ?>%">★★★★★</span>
-                            <span><?php echo esc_html(number_format($rating, 1, $copy['decimal']) . ' · ' . sprintf($copy['ui'][$count === 1 ? 'countOne' : 'count'], $count)); ?></span>
+                            <span><?php echo esc_html(number_format($rating, 1, $copy['decimal']) . ($show_count ? ' · ' . sprintf($copy['ui'][$count === 1 ? 'countOne' : 'count'], $count) : '')); ?></span>
                         <?php else : ?>
                             <span><?php echo esc_html($copy['ui']['none']); ?></span>
                         <?php endif; ?>

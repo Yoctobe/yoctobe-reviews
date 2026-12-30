@@ -112,14 +112,17 @@
     }).observe(track);
   };
 
-  const paintScore = (section, { rating, count }, { language, text }) => {
+  const paintScore = (section, { rating, count }, { language, text, showCount }) => {
     const score = section.querySelector('.yoctobe-reviews__score-card[data-platform="google"]');
     const value = score.querySelector('.yoctobe-reviews__score');
     if (!value || !rating) return;
     value.textContent = rating.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     score.querySelector('.yoctobe-reviews__stars').style.setProperty('--yr-score', `${rating * 20}%`);
+    // The live score must not put the review count back on a page that asked for it hidden.
     const label = count === 1 ? text.googleCountOne : text.googleCount;
-    score.querySelector('.yoctobe-reviews__label').textContent = label.replace('%s', count.toLocaleString(language));
+    score.querySelector('.yoctobe-reviews__label').textContent = showCount
+      ? label.replace('%s', count.toLocaleString(language))
+      : text.google;
   };
 
   /** The browser may refuse storage (private mode, blocked cookies); the score is then fetched again. */
