@@ -190,7 +190,10 @@ function render_trustpilot(array $source, array $copy, bool $extra): string
 
     return sprintf(
         '<a class="yoctobe-reviews__trustpilot" data-platform="trustpilot" href="%1$s" target="_blank" rel="noopener"%2$s>'
+        // Trustpilot's wordmark is near-black. On a dark page it disappears, so their white
+        // variant is shipped too and the stylesheet shows whichever the page needs.
         . '<img class="yoctobe-reviews__tp-logo" src="%3$s" alt="Trustpilot" width="98" height="24">'
+        . '<img class="yoctobe-reviews__tp-logo yoctobe-reviews__tp-logo--light" src="%8$s" alt="" aria-hidden="true" width="98" height="24">'
         . '<img class="yoctobe-reviews__tp-stars" src="%4$s" alt="%5$s" width="128" height="24">'
         . '<span class="yoctobe-reviews__label">TrustScore <strong>%6$s</strong> | %7$s</span></a>',
         esc_url($source['url']),
@@ -199,7 +202,8 @@ function render_trustpilot(array $source, array $copy, bool $extra): string
         esc_url($asset("stars-$stars")),
         esc_attr(sprintf($copy['ui']['stars'], number_format($stars, $stars === floor($stars) ? 0 : 1, $copy['decimal']))),
         esc_html(number_format($source['rating'], 1, $copy['decimal'])),
-        esc_html($count)
+        esc_html($count),
+        esc_url($asset('logo-white'))
     );
 }
 

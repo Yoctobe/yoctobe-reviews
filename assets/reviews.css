@@ -467,3 +467,23 @@ button.yoctobe-reviews__arrow[data-direction='1']::before {
 .yoctobe-reviews--compact img.yoctobe-reviews__tp-stars {
   width: 100px;
 }
+
+/* Trustpilot on a dark page. Their wordmark is near-black, so the white variant they
+   publish for dark backgrounds is swapped in and the TrustScore line, which is fixed to
+   #191919 for a white card, follows the page's own text colour. The stars keep their
+   green: that is the part of the mark their guidelines ask you not to recolour. */
+.yoctobe-reviews img.yoctobe-reviews__tp-logo--light {
+  display: none;
+}
+
+html[data-theme=dark] .yoctobe-reviews img.yoctobe-reviews__tp-logo {
+  display: none;
+}
+
+html[data-theme=dark] .yoctobe-reviews img.yoctobe-reviews__tp-logo--light {
+  display: block;
+}
+
+html[data-theme=dark] .yoctobe-reviews .yoctobe-reviews__scores .yoctobe-reviews__trustpilot:is(*, :link, :visited, :hover, :focus, :active) {
+  color: var(--yw-text, #c3ccd6);
+}
