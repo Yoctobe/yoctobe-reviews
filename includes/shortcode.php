@@ -1,7 +1,12 @@
 <?php
 /**
- * [yoctobe_reviews lang="en|fr"]
+ * [yoctobe_reviews lang="en|fr" compact="1"]
  * The same widget on every site: a score per source, details on click.
+ *
+ * compact is the proof line used above a booking calendar: the same live scores,
+ * without the heading, the panels, the "others" toggle or the links. Nothing there
+ * opens, because anything that expands would push the calendar off the first screen,
+ * which is the only reason this variant exists. The Google score still refreshes.
  */
 
 namespace Yoctobe\Reviews;
@@ -18,7 +23,7 @@ add_action('init', static function (): void {
 
 function render_shortcode(array|string $attributes): string
 {
-    $attributes = shortcode_atts(['lang' => ''], $attributes, SHORTCODE);
+    $attributes = shortcode_atts(['lang' => '', 'compact' => ''], $attributes, SHORTCODE);
     $sources    = collect_sources();
 
     if (!$sources) {
@@ -28,7 +33,7 @@ function render_shortcode(array|string $attributes): string
     wp_enqueue_style(SHORTCODE);
     wp_enqueue_script(SCRIPT);
 
-    return render_section($sources, resolve_language($attributes['lang']));
+    return render_section($sources, resolve_language($attributes['lang']), filter_var($attributes['compact'], FILTER_VALIDATE_BOOLEAN));
 }
 
 /**
@@ -87,7 +92,7 @@ function section_title(array $sources, array $copy): string
     };
 }
 
-function render_section(array $sources, string $language): string
+function render_section(array $sources, string $language, bool $compact = false): string
 {
     $copy   = COPY[$language];
     $id     = wp_unique_id('yoctobe-reviews-');
@@ -96,19 +101,21 @@ function render_section(array $sources, string $language): string
 
     ob_start();
     ?>
-    <section class="yoctobe-reviews" lang="<?php echo esc_attr($language); ?>" aria-labelledby="<?php echo esc_attr($id); ?>" data-config="<?php echo esc_attr((string) wp_json_encode($config)); ?>">
-        <h2 class="yoctobe-reviews__title" id="<?php echo esc_attr($id); ?>"><?php echo esc_html(section_title($sources, $copy)); ?></h2>
+    <section class="yoctobe-reviews<?php echo $compact ? ' yoctobe-reviews--compact' : ''; ?>" lang="<?php echo esc_attr($language); ?>" <?php echo $compact ? 'aria-label="' . esc_attr(section_title($sources, $copy)) . '"' : 'aria-labelledby="' . esc_attr($id) . '"'; ?> data-config="<?php echo esc_attr((string) wp_json_encode($config)); ?>">
+        <?php if (!$compact) : ?>
+            <h2 class="yoctobe-reviews__title" id="<?php echo esc_attr($id); ?>"><?php echo esc_html(section_title($sources, $copy)); ?></h2>
+        <?php endif; ?>
         <div class="yoctobe-reviews__scores">
             <?php foreach (array_keys($sources) as $position => $platform) : ?>
-                <?php echo render_score($platform, $sources[$platform], $copy, "$id-$platform", $position >= SCORES_AT_TOP); // Escaped in render_score(). ?>
+                <?php echo render_score($platform, $sources[$platform], $copy, "$id-$platform", !$compact && $position >= SCORES_AT_TOP, $compact); // Escaped in render_score(). ?>
             <?php endforeach; ?>
         </div>
-        <?php if (count($sources) > SCORES_AT_TOP) : ?>
+        <?php if (!$compact && count($sources) > SCORES_AT_TOP) : ?>
             <p class="yoctobe-reviews__toggle">
                 <button type="button" class="btn btn-style-bordered btn-style-round btn-size-small btn-color-primary yoctobe-reviews__others" aria-expanded="false"><?php echo esc_html($copy['ui']['others']); ?></button>
             </p>
         <?php endif; ?>
-        <?php foreach ($sources as $platform => $source) : ?>
+        <?php foreach (($compact ? [] : $sources) as $platform => $source) : ?>
             <?php if (opens_panel($platform, $source)) : ?>
                 <?php echo render_panel($platform, $source, $copy, "$id-$platform"); // Escaped in render_panel(). ?>
             <?php endif; ?>
@@ -116,7 +123,7 @@ function render_section(array $sources, string $language): string
                 <div class="yoctobe-reviews__embed" data-platform="<?php echo esc_attr($platform); ?>"><?php echo $embed; // Sanitised on save, see sanitize_embeds(). ?></div>
             <?php endforeach; ?>
         <?php endforeach; ?>
-        <?php if ($google) : ?>
+        <?php if ($google && !$compact) : ?>
             <p class="yoctobe-reviews__links">
                 <a href="<?php echo esc_url(google_url('reviews')); ?>" target="_blank" rel="noopener"><?php echo esc_html($copy['ui']['all']); ?></a>
                 <a href="<?php echo esc_url(google_url('writereview')); ?>" target="_blank" rel="noopener"><?php echo esc_html($copy['write']); ?></a>
@@ -138,14 +145,14 @@ function opens_panel(string $platform, array $source): bool
     return !in_array($platform, COMPANY_PLATFORMS, true) && ($source['count'] || $source['quotes']);
 }
 
-function render_score(string $platform, array $source, array $copy, string $panel, bool $extra): string
+function render_score(string $platform, array $source, array $copy, string $panel, bool $extra, bool $compact = false): string
 {
     if ($platform === 'trustpilot' && $source['count']) {
         return render_trustpilot($source, $copy, $extra);
     }
 
     [$tag, $attributes] = match (true) {
-        opens_panel($platform, $source) => ['button', sprintf(' type="button" aria-expanded="false" aria-controls="%s"', esc_attr($panel))],
+        !$compact && opens_panel($platform, $source) => ['button', sprintf(' type="button" aria-expanded="false" aria-controls="%s"', esc_attr($panel))],
         (bool) $source['url']           => ['a', sprintf(' href="%s" target="_blank" rel="noopener"', esc_url($source['url']))],
         default                         => ['span', ''],
     };

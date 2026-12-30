@@ -420,3 +420,50 @@ button.yoctobe-reviews__arrow[data-direction='1']::before {
     right: 10px;
   }
 }
+
+/* Compact: the proof line that sits just above a booking calendar. Same live scores,
+   smaller, with no heading, no panels and no links, so the calendar stays on the first
+   screen. Trustpilot keeps its own logo and star boxes, which their display rules ask
+   for, so on a narrow screen the row wraps rather than shrinking that block. */
+.yoctobe-reviews--compact {
+  padding: 10px clamp(16px, 4vw, 32px) 0;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__scores {
+  margin-top: 0;
+  gap: 8px;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__score-card {
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+.yoctobe-reviews--compact img.yoctobe-reviews__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__score {
+  font-size: 22px;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__detail {
+  gap: 2px;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__stars {
+  font-size: 13px;
+}
+
+.yoctobe-reviews--compact .yoctobe-reviews__label {
+  font-size: 12px;
+}
+
+.yoctobe-reviews--compact img.yoctobe-reviews__tp-logo {
+  width: 76px;
+}
+
+.yoctobe-reviews--compact img.yoctobe-reviews__tp-stars {
+  width: 100px;
+}
